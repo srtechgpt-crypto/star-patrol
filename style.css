@@ -1,0 +1,120 @@
+/* 별빛 순찰대 — 화면 꾸밈. #stage 글자 크기(js가 화면 폭에 맞춰 정함)를 기준으로 em 단위 */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: linear-gradient(180deg, #1b1d4a, #3a2a6b);
+  font-family: 'Pretendard', 'Noto Sans KR', 'Samsung One', 'Malgun Gothic', sans-serif;
+  color: #fff; user-select: none; -webkit-user-select: none;
+  touch-action: none; overscroll-behavior: none;
+}
+#stage { position: absolute; left: 0; top: 0; width: 360px; height: 640px; font-size: 16px; overflow: hidden; border-radius: 0; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+
+.scr {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.9em; padding: 2em 1.4em; text-align: center;
+  background: linear-gradient(180deg, rgba(27,29,74,0.72), rgba(58,42,107,0.72));
+  animation: fadeIn .25s ease;
+}
+.scr.dim { background: rgba(14,10,38,0.72); backdrop-filter: blur(2px); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+h2 { margin: 0; font-size: 1.7em; font-weight: 900; letter-spacing: -0.02em; text-shadow: 0 0.12em 0 #2b1a4a; }
+h2.pop { font-size: 2.4em; color: #ffe066; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+.sub { margin: 0; color: #e8e0ff; font-size: 1.05em; line-height: 1.5; }
+
+/* 로고 */
+.logo { display: flex; flex-direction: column; line-height: 0.95; transform: rotate(-4deg); margin-top: -0.6em; }
+.logo .l1 { font-size: 2.2em; font-weight: 900; color: #7fe3ff; text-shadow: 0 0.08em 0 #1d4f8a, 0 0.16em 0 #2b1a4a; }
+.logo .l2 { font-size: 3.3em; font-weight: 900; color: #ffe066; text-shadow: 0 0.06em 0 #d9822b, 0 0.12em 0 #2b1a4a; letter-spacing: -0.04em; }
+.tag { margin: 0; color: #ffd1ea; font-weight: 700; }
+.hero { width: 7.5em; height: 7.5em; image-rendering: pixelated; animation: float 2.4s ease-in-out infinite; filter: drop-shadow(0 0.5em 0.6em rgba(127,227,255,0.35)); }
+@keyframes float { 50% { transform: translateY(-0.5em) rotate(2deg); } }
+
+.big {
+  min-width: 11em; padding: 0.7em 1.6em; border-radius: 999px; font-size: 1.35em; font-weight: 900;
+  background: linear-gradient(180deg, #ffe066, #ffb02e); color: #3a2160;
+  box-shadow: 0 0.28em 0 #c7741d, 0 0.5em 1em rgba(0,0,0,0.35);
+  transition: transform .08s;
+}
+.big:active { transform: translateY(0.2em); box-shadow: 0 0.08em 0 #c7741d; }
+.big.small { min-width: 0; font-size: 1.05em; padding: 0.55em 1.4em; }
+.link { color: #d9cfff; font-size: 0.95em; text-decoration: underline; text-underline-offset: 0.25em; padding: 0.6em; }
+.mini { font-size: 0.8em; color: #d9cfff; background: rgba(255,255,255,0.1); border-radius: 999px; padding: 0.4em 0.9em; }
+
+.tops { display: flex; flex-direction: column; gap: 0.35em; min-height: 3em; font-size: 0.9em; }
+.tops div { background: rgba(255,255,255,0.1); border-radius: 0.8em; padding: 0.35em 0.9em; }
+.tops b { color: #ffe066; }
+.tops .empty { color: #c9bfff; background: none; }
+.corner { position: absolute; bottom: 0.8em; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 1em; }
+.ver { font-size: 0.7em; color: #9a90c9; }
+
+/* 단계 띠 */
+.steps { position: absolute; top: 1.2em; display: flex; gap: 0.4em; font-size: 0.8em; }
+.steps i { font-style: normal; padding: 0.3em 0.8em; border-radius: 999px; background: rgba(255,255,255,0.1); color: #b9b0e6; }
+.steps i.on { background: #ffe066; color: #3a2160; font-weight: 900; }
+.steps i.done { background: rgba(127,227,255,0.25); color: #c8f4ff; }
+
+/* 이름 카드 */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; width: 100%; }
+.card {
+  display: flex; flex-direction: column; align-items: center; gap: 0.2em; padding: 0.7em 0.4em 0.6em;
+  border-radius: 1em; background: rgba(255,255,255,0.12); border: 0.15em solid rgba(255,255,255,0.18);
+  transition: transform .08s;
+}
+.card:active { transform: scale(0.96); }
+.card.last { border-color: #ffe066; background: rgba(255,224,102,0.16); }
+.card img { width: 2.6em; height: 2.6em; image-rendering: pixelated; }
+.card .nm { font-size: 1.25em; font-weight: 900; }
+.card .bs { font-size: 0.72em; color: #d9cfff; }
+.cards.editing .card { border-style: dashed; border-color: #7fe3ff; animation: wig .6s ease-in-out infinite; }
+@keyframes wig { 50% { transform: rotate(1.5deg); } }
+.hint { margin: 0; font-size: 0.85em; color: #c8f4ff; }
+
+/* 난이도 */
+.diff {
+  width: 100%; border-radius: 1.2em; padding: 1em 1em; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25em;
+  box-shadow: 0 0.3em 0 rgba(0,0,0,0.3); text-align: left; transition: transform .08s;
+}
+.diff:active { transform: translateY(0.2em); }
+.diff.easy { background: linear-gradient(135deg, #8dffc4, #3fcf8e); color: #10402a; }
+.diff.hard { background: linear-gradient(135deg, #ff9fc6, #ff4f8b); color: #4a0f2a; }
+.diff .dt { font-size: 1.7em; font-weight: 900; }
+.diff .dd { font-size: 0.9em; font-weight: 700; }
+.diff .hearts { color: #e0245e; letter-spacing: 0.1em; }
+
+/* 결과 */
+.result { width: 85%; background: rgba(255,255,255,0.1); border-radius: 1em; padding: 0.8em 1.1em; display: flex; flex-direction: column; gap: 0.4em; }
+.result div { display: flex; justify-content: space-between; color: #e8e0ff; }
+.result .total { font-size: 1.3em; font-weight: 900; color: #fff; }
+.result b { color: #ffe066; }
+.newbest { margin: 0.2em 0 0; color: #ffe066; font-weight: 900; animation: pop .5s; }
+
+/* 게임 중 버튼 */
+.hud-btn { position: absolute; left: 0.5em; top: 0.45em; width: 2.2em; height: 2.2em; border-radius: 50%; background: rgba(255,255,255,0.14); font-size: 0.95em; z-index: 3; }
+.bomb-btn {
+  position: absolute; right: 0.9em; bottom: 1.2em; width: 4.2em; height: 4.2em; border-radius: 50%; z-index: 3;
+  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,0.3), rgba(255,255,255,0.08)); border: 0.15em solid rgba(255,224,102,0.7);
+  display: flex; align-items: center; justify-content: center;
+}
+.bomb-btn img { width: 2.4em; height: 2.4em; image-rendering: pixelated; }
+.bomb-btn b { position: absolute; right: -0.1em; bottom: -0.1em; background: #ffe066; color: #3a2160; border-radius: 999px; min-width: 1.5em; padding: 0.05em 0.35em; font-size: 0.9em; }
+.bomb-btn.empty { opacity: 0.35; }
+
+/* 창 */
+.dlg { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.dlg .box { width: 82%; background: #2e2266; border-radius: 1.1em; padding: 1.2em; display: flex; flex-direction: column; gap: 0.6em; box-shadow: 0 1em 2em rgba(0,0,0,0.5); }
+.dlg h3 { margin: 0; font-size: 1.2em; }
+.dlg input { font: inherit; font-size: 1.3em; font-weight: 800; padding: 0.5em 0.7em; border-radius: 0.6em; border: 0.12em solid #7fe3ff; background: #fff; color: #2b1a4a; text-align: center; user-select: text; -webkit-user-select: text; }
+.dlg .row { display: flex; justify-content: space-between; align-items: center; }
+.err { margin: 0; min-height: 1.2em; color: #ff9fc6; font-size: 0.9em; font-weight: 700; }
+
+.savefail { position: absolute; left: 0.8em; right: 0.8em; bottom: 0.8em; z-index: 12; background: #c0392b; color: #fff; border-radius: 0.8em; padding: 0.7em 0.9em; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 0.5em; font-size: 0.9em; }
+.savefail button { background: #fff; color: #c0392b; border-radius: 999px; padding: 0.35em 0.9em; font-weight: 900; }
+.toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 11; background: rgba(0,0,0,0.7); padding: 0.5em 1em; border-radius: 999px; font-size: 0.9em; white-space: nowrap; }
+
+#rotate { display: none; position: fixed; inset: 0; z-index: 50; background: #1b1d4a; color: #fff; font-size: 22px; font-weight: 900; align-items: center; justify-content: center; }
+@media (orientation: landscape) and (max-height: 500px) { #rotate { display: flex; } }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1d4a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>별빛 순찰대</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+
+  <!-- 게임 중 버튼 -->
+  <button id="btnPause" class="hud-btn" aria-label="잠깐 멈춤" hidden>⏸</button>
+  <button id="btnBomb" class="bomb-btn" aria-label="폭탄" hidden><img src="img/i_bomb.png" alt=""><b id="bombN">2</b></button>
+
+  <!-- ① 첫 화면 -->
+  <section id="scrTitle" class="scr">
+    <div class="logo"><span class="l1">별빛</span><span class="l2">순찰대</span></div>
+    <p class="tag">우주 친구들을 구하러 출발!</p>
+    <img class="hero" src="img/ship0.png" alt="">
+    <button id="btnStart" class="big">시작 ▶</button>
+    <div id="tops" class="tops"></div>
+    <div class="corner">
+      <button id="btnSound" class="mini" aria-label="소리">🔊 소리 켜짐</button>
+      <span id="ver" class="ver"></span>
+    </div>
+  </section>
+
+  <!-- ② 누가 하나요 -->
+  <section id="scrWho" class="scr" hidden>
+    <div class="steps"><i class="on">1 이름</i><i>2 난이도</i><i>3 출발</i></div>
+    <h2 id="whoTitle">누가 하나요?</h2>
+    <div id="cards" class="cards"></div>
+    <p id="editHint" class="hint" hidden>바꿀 이름을 누르세요 · 별명만 바뀌고 기록은 그대로 남아요</p>
+    <button id="btnEdit" class="link">✏️ 이름 바꾸기</button>
+  </section>
+
+  <!-- ③ 난이도 -->
+  <section id="scrDiff" class="scr" hidden>
+    <div class="steps"><i class="done">1 이름</i><i class="on">2 난이도</i><i>3 출발</i></div>
+    <h2><span id="diffWho"></span>, 어떻게 할까요?</h2>
+    <button class="diff easy" data-d="easy">
+      <span class="dt">쉬움</span><span class="dd">하트 5개 · 느린 탄 · 져도 다시 하기</span>
+      <span class="hearts">❤❤❤❤❤</span>
+    </button>
+    <button class="diff hard" data-d="hard">
+      <span class="dt">어려움</span><span class="dd">하트 3개 · 빠른 탄막</span>
+      <span class="hearts">❤❤❤</span>
+    </button>
+    <button id="btnDiffBack" class="link">◀ 이름 다시 고르기</button>
+  </section>
+
+  <!-- 일시정지 -->
+  <section id="scrPause" class="scr dim" hidden>
+    <h2>잠깐 멈춤</h2>
+    <button id="btnResume" class="big">계속 ▶</button>
+    <button id="btnPauseHome" class="link">처음으로</button>
+  </section>
+
+  <!-- 쉬움 실패: 한 번 더 -->
+  <section id="scrRetry" class="scr dim" hidden>
+    <h2 class="pop">한 번 더!</h2>
+    <p class="sub">하트가 다시 가득 차요.<br><span id="retryNote"></span></p>
+    <button id="btnRetry" class="big">다시 ▶</button>
+    <button id="btnRetryHome" class="link">처음으로</button>
+  </section>
+
+  <!-- 판 성공 -->
+  <section id="scrClear" class="scr dim" hidden>
+    <h2 class="pop" id="clearTitle">1판 성공!</h2>
+    <div class="result">
+      <div><span>남은 하트 보너스</span><b id="clearBonus">0</b></div>
+      <div class="total"><span>점수</span><b id="clearScore">0</b></div>
+      <p id="clearBest" class="newbest" hidden>🎉 새 최고 기록!</p>
+    </div>
+    <button id="btnNext" class="big">다음 판 ▶</button>
+  </section>
+
+  <!-- 어려움 게임 끝 -->
+  <section id="scrOver" class="scr dim" hidden>
+    <h2>여기까지!</h2>
+    <div class="result">
+      <div class="total"><span>점수</span><b id="overScore">0</b></div>
+      <div><span id="overBestLabel">최고 기록</span><b id="overBest">0</b></div>
+      <p id="overNew" class="newbest" hidden>🎉 새 최고 기록!</p>
+    </div>
+    <button id="btnAgain" class="big">다시 하기 ▶</button>
+    <button id="btnOverHome" class="link">처음으로</button>
+  </section>
+
+  <!-- 이름 바꾸기 창 -->
+  <div id="dlgName" class="dlg" hidden>
+    <div class="box">
+      <h3>별명 바꾸기</h3>
+      <input id="nameInput" maxlength="8" autocomplete="off">
+      <p id="nameErr" class="err"></p>
+      <p class="hint">기록은 그대로 남아요</p>
+      <div class="row"><button id="nameCancel" class="link">취소</button><button id="nameOk" class="big small">저장</button></div>
+    </div>
+  </div>
+
+  <!-- 저장 실패 띠 -->
+  <div id="saveFail" class="savefail" hidden>기록을 저장하지 못했어요 <button id="btnSaveRetry">다시 저장</button></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<div id="rotate">📱 폰을 세로로 들어 주세요</div>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
