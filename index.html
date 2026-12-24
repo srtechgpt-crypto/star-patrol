@@ -33,7 +33,7 @@
 
   <!-- ② 누가 하나요 -->
   <section id="scrWho" class="scr" hidden>
-    <div class="steps"><i class="on">1 이름</i><i>2 난이도</i><i>3 출발</i></div>
+    <div class="steps"><i class="on">1 이름</i><i>2 난이도</i><i>3 지도</i></div>
     <h2 id="whoTitle">누가 하나요?</h2>
     <div id="cards" class="cards"></div>
     <p id="editHint" class="hint" hidden>바꿀 이름을 누르세요 · 별명만 바뀌고 기록은 그대로 남아요</p>
@@ -42,55 +42,123 @@
 
   <!-- ③ 난이도 -->
   <section id="scrDiff" class="scr" hidden>
-    <div class="steps"><i class="done">1 이름</i><i class="on">2 난이도</i><i>3 출발</i></div>
+    <div class="steps"><i class="done">1 이름</i><i class="on">2 난이도</i><i>3 지도</i></div>
     <h2><span id="diffWho"></span>, 어떻게 할까요?</h2>
     <button class="diff easy" data-d="easy">
-      <span class="dt">쉬움</span><span class="dd">하트 5개 · 느린 탄 · 져도 다시 하기</span>
+      <span class="dt">쉬움</span><span class="dd">하트 5개 · 느린 탄 · 져도 보스가 약해져요</span>
       <span class="hearts">❤❤❤❤❤</span>
     </button>
+    <button class="diff normal" data-d="normal">
+      <span class="dt">보통</span><span class="dd">하트 4개 · 별조각 1.5배</span>
+      <span class="hearts">❤❤❤❤</span>
+    </button>
     <button class="diff hard" data-d="hard">
-      <span class="dt">어려움</span><span class="dd">하트 3개 · 빠른 탄막</span>
+      <span class="dt">어려움</span><span class="dd">하트 3개 · 빠른 탄막 · 별조각 2배</span>
       <span class="hearts">❤❤❤</span>
     </button>
     <button id="btnDiffBack" class="link">◀ 이름 다시 고르기</button>
+  </section>
+
+  <!-- ④ 지도 -->
+  <section id="scrMap" class="scr map" hidden>
+    <div class="mapbar">
+      <button id="chipWho" class="chip" aria-label="사람 바꾸기"><img id="chipShip" src="img/ship0.png" alt=""><span id="chipName"></span></button>
+      <button id="chipDiff" class="chip" aria-label="난이도 바꾸기"><span id="chipDiffTxt"></span></button>
+      <span class="coins"><img src="img/i_coin.png" alt=""><b id="mapCoins">0</b></span>
+    </div>
+    <div id="zones" class="zones"></div>
+    <div class="mapfoot">
+      <p id="mapInfo" class="mapinfo"></p>
+      <button id="btnGo" class="big">1판 출발 ▶</button>
+      <div class="more">
+        <button id="btnUp" class="morebtn"><img src="img/ic_up.png" alt=""><span>강화</span><i id="upDot" class="dot" hidden></i></button>
+        <button id="btnRec" class="morebtn"><img src="img/ic_rec.png" alt=""><span>기록</span></button>
+        <button id="btnEndless" class="morebtn"><img src="img/ic_endless.png" alt=""><span id="endlessLabel">끝없는 순찰</span></button>
+        <button id="btnMapHome" class="morebtn"><span class="emoji">🏠</span><span>처음</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 강화 -->
+  <section id="scrUp" class="scr sheet" hidden>
+    <div class="sheethead">
+      <h2>강화</h2>
+      <span class="coins"><img src="img/i_coin.png" alt=""><b id="upCoins">0</b></span>
+    </div>
+    <p class="hint" id="upHint">별조각으로 비행기를 튼튼하게 해요</p>
+    <div id="upList" class="uplist"></div>
+    <button id="btnUpBack" class="big small">◀ 지도로</button>
+  </section>
+
+  <!-- 기록 -->
+  <section id="scrRec" class="scr sheet" hidden>
+    <div class="sheethead"><h2>기록</h2></div>
+    <div class="tabs" id="recTabs">
+      <button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button>
+    </div>
+    <div id="rankList" class="ranklist"></div>
+    <h3 class="sec"><span id="achWho"></span>의 업적 <b id="achCount"></b><small>누르면 설명이 나와요</small></h3>
+    <div id="achList" class="achlist"></div>
+    <button id="btnRecBack" class="big small">◀ 지도로</button>
   </section>
 
   <!-- 일시정지 -->
   <section id="scrPause" class="scr dim" hidden>
     <h2>잠깐 멈춤</h2>
     <button id="btnResume" class="big">계속 ▶</button>
-    <button id="btnPauseHome" class="link">처음으로</button>
-  </section>
-
-  <!-- 쉬움 실패: 한 번 더 -->
-  <section id="scrRetry" class="scr dim" hidden>
-    <h2 class="pop">한 번 더!</h2>
-    <p class="sub">하트가 다시 가득 차요.<br><span id="retryNote"></span></p>
-    <button id="btnRetry" class="big">다시 ▶</button>
-    <button id="btnRetryHome" class="link">처음으로</button>
+    <button id="btnPauseSound" class="mini">🔊 소리 켜짐</button>
+    <button id="btnPauseHome" class="link">그만하고 지도로</button>
   </section>
 
   <!-- 판 성공 -->
   <section id="scrClear" class="scr dim" hidden>
     <h2 class="pop" id="clearTitle">1판 성공!</h2>
+    <div class="stars" id="clearStars"><i>★</i><i>★</i><i>★</i></div>
     <div class="result">
       <div><span>남은 하트 보너스</span><b id="clearBonus">0</b></div>
       <div class="total"><span>점수</span><b id="clearScore">0</b></div>
+      <div><span>별조각</span><b id="clearCoins">+0</b></div>
       <p id="clearBest" class="newbest" hidden>🎉 새 최고 기록!</p>
+      <p id="clearAch" class="achgot" hidden></p>
     </div>
     <button id="btnNext" class="big">다음 판 ▶</button>
+    <button id="btnClearMap" class="link">지도로</button>
   </section>
 
-  <!-- 어려움 게임 끝 -->
-  <section id="scrOver" class="scr dim" hidden>
-    <h2>여기까지!</h2>
+  <!-- 실패 -->
+  <section id="scrFail" class="scr dim" hidden>
+    <h2 class="pop">한 번 더!</h2>
+    <p class="sub" id="failNote"></p>
     <div class="result">
-      <div class="total"><span>점수</span><b id="overScore">0</b></div>
-      <div><span id="overBestLabel">최고 기록</span><b id="overBest">0</b></div>
-      <p id="overNew" class="newbest" hidden>🎉 새 최고 기록!</p>
+      <div><span>별조각</span><b id="failCoins">+0</b></div>
+      <p id="failAch" class="achgot" hidden></p>
     </div>
-    <button id="btnAgain" class="big">다시 하기 ▶</button>
-    <button id="btnOverHome" class="link">처음으로</button>
+    <button id="btnRetry" class="big">다시 ▶</button>
+    <button id="btnFailMap" class="link">지도로</button>
+  </section>
+
+  <!-- 끝없는 순찰 끝 -->
+  <section id="scrEnd" class="scr dim" hidden>
+    <h2>순찰 끝!</h2>
+    <div class="result">
+      <div class="total"><span>점수</span><b id="endScore">0</b></div>
+      <div><span>버틴 시간</span><b id="endTime">0초</b></div>
+      <div><span id="endBestLabel">최고 기록</span><b id="endBest">0</b></div>
+      <div><span>별조각</span><b id="endCoins">+0</b></div>
+      <p id="endNew" class="newbest" hidden>🎉 새 최고 기록!</p>
+      <p id="endAch" class="achgot" hidden></p>
+    </div>
+    <button id="btnEndAgain" class="big">다시 ▶</button>
+    <button id="btnEndMap" class="link">지도로</button>
+  </section>
+
+  <!-- 엔딩 -->
+  <section id="scrEnding" class="scr ending" hidden>
+    <h2 class="pop">우주가 다시<br>반짝여요!</h2>
+    <p class="sub"><b id="endingWho"></b> 대원 덕분에<br>친구들이 모두 집으로 돌아갔어요.</p>
+    <div id="parade" class="parade"></div>
+    <p class="hint">별 3개에 도전하거나, 더 어려운 난이도로 다시 순찰해 봐요!</p>
+    <button id="btnEndingOk" class="big">지도로 ▶</button>
   </section>
 
   <!-- 이름 바꾸기 창 -->
@@ -104,7 +172,8 @@
     </div>
   </div>
 
-  <!-- 저장 실패 띠 -->
+  <!-- 저장 안 됨 알림 -->
+  <div id="roBar" class="robar" hidden>이번에는 기록이 저장되지 않아요</div>
   <div id="saveFail" class="savefail" hidden>기록을 저장하지 못했어요 <button id="btnSaveRetry">다시 저장</button></div>
   <div id="toast" class="toast" hidden></div>
 </div>
