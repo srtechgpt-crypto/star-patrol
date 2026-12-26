@@ -59,20 +59,21 @@ export const BOSS_ALL = BOSS.concat(BOSS_EXTRA);
 
 // 판 정보: 이름, 하늘색 2개, 성운색, 나오는 적, 배경 행성(bg 번호)
 export const STAGE_INFO = [
-  { name: '풍선 별자리', sky: ['#1b1d4a', '#3a2a6b'], neb: '#ff8fc8', kinds: ['balloon', 'balloon2', 'drone'], bg: [0, 5] },
-  { name: '로봇 공장 위성', sky: ['#14284a', '#22507a'], neb: '#7fe3ff', kinds: ['drone', 'bug', 'balloon'], bg: [7, 2] },
-  { name: '해파리 바다 성운', sky: ['#1a1440', '#4a1f6e'], neb: '#c79bff', kinds: ['jelly', 'balloon2', 'bug'], bg: [3, 0] },
-  { name: '외계 구름 띠', sky: ['#132a32', '#1f5a5a'], neb: '#8dffc4', kinds: ['star', 'cloud', 'drone', 'ufo'], bg: [1, 5] },
-  { name: '꽃게 소행성대', sky: ['#2a1a14', '#6a3320'], neb: '#ffb27a', kinds: ['crab', 'rock', 'lady', 'balloon'], bg: [4, 7] },
-  { name: '용의 둥지', sky: ['#101c3a', '#274a8a'], neb: '#8fb8ff', kinds: ['bat', 'bee', 'ufo', 'mine'], bg: [2, 5] },
-  { name: '토마토 농장 별', sky: ['#122414', '#2f5a2a'], neb: '#ff8f8f', kinds: ['slime', 'bee', 'lady', 'cloud'], bg: [3, 1] },
-  { name: '무지개 은하', sky: ['#2a1238', '#5a2050'], neb: '#ffd36e', kinds: ['star', 'jelly', 'eye', 'bug', 'cloud'], bg: [6, 0] },
-  { name: '톱니 공장', sky: ['#1c1a1a', '#4a3a2a'], neb: '#ffcf7a', kinds: ['robot', 'drone', 'mine', 'spider'], bg: [7, 4] },
-  { name: '나비 성운', sky: ['#160f33', '#3b1f6b'], neb: '#ff9bf0', kinds: ['ghost', 'bat', 'starfish', 'eye'], bg: [0, 6] },
-  { name: '수정 소행성', sky: ['#0f2233', '#1f4f6b'], neb: '#9be8ff', kinds: ['rock', 'orb', 'crab', 'beetle'], bg: [2, 1] },
-  { name: '태양 궁전', sky: ['#3a1a0f', '#7a3a14'], neb: '#ffe06e', kinds: ['spider', 'orb', 'ghost', 'beetle', 'lady', 'starfish'], bg: [4, 6] },
+  // v3: 새 단장(새 모습 + 놀거리), music·boss: 곡 이름
+  { name: '풍선 별자리', sky: ['#1b1d4a', '#3a2a6b'], neb: '#ff8fc8', kinds: ['balloon', 'balloon2', 'drone'], bg: [0, 5], v3: true, music: 'fest', boss: 'octo' },
+  { name: '로봇 공장 위성', sky: ['#14284a', '#22507a'], neb: '#7fe3ff', kinds: ['drone', 'bug', 'balloon'], bg: [7, 2], v3: true, music: 'star', boss: 'octo' },
+  { name: '해파리 바다 성운', sky: ['#1a1440', '#4a1f6e'], neb: '#c79bff', kinds: ['jelly', 'balloon2', 'bug'], bg: [3, 0], v3: true, music: 'fest', boss: 'octo' },
+  { name: '외계 구름 띠', sky: ['#132a32', '#1f5a5a'], neb: '#8dffc4', kinds: ['star', 'cloud', 'drone', 'ufo'], bg: [1, 5], v3: true, music: 'star', boss: 'octo' },
+  { name: '꽃게 소행성대', sky: ['#2a1a14', '#6a3320'], neb: '#ffb27a', kinds: ['crab', 'rock', 'lady', 'balloon'], bg: [4, 7], v3: true, music: 'drum', boss: 'gear' },
+  { name: '용의 둥지', sky: ['#101c3a', '#274a8a'], neb: '#8fb8ff', kinds: ['bat', 'bee', 'ufo', 'mine'], bg: [2, 5], v3: true, music: 'wind', boss: 'gear' },
+  { name: '토마토 농장 별', sky: ['#122414', '#2f5a2a'], neb: '#ff8f8f', kinds: ['slime', 'bee', 'lady', 'cloud'], bg: [3, 1], v3: true, music: 'drum', boss: 'gear' },
+  { name: '무지개 은하', sky: ['#2a1238', '#5a2050'], neb: '#ffd36e', kinds: ['star', 'jelly', 'eye', 'bug', 'cloud'], bg: [6, 0], v3: true, music: 'wind', boss: 'gear' },
+  { name: '톱니 공장', sky: ['#1c1a1a', '#4a3a2a'], neb: '#ffcf7a', kinds: ['robot', 'drone', 'mine', 'spider'], bg: [7, 4], v3: true, music: 'deep', boss: 'sun' },
+  { name: '나비 성운', sky: ['#160f33', '#3b1f6b'], neb: '#ff9bf0', kinds: ['ghost', 'bat', 'starfish', 'eye'], bg: [0, 6], v3: true, music: 'moon', boss: 'sun' },
+  { name: '수정 소행성', sky: ['#0f2233', '#1f4f6b'], neb: '#9be8ff', kinds: ['rock', 'orb', 'crab', 'beetle'], bg: [2, 1], v3: true, music: 'deep', boss: 'sun' },
+  { name: '태양 궁전', sky: ['#3a1a0f', '#7a3a14'], neb: '#ffe06e', kinds: ['spider', 'orb', 'ghost', 'beetle', 'lady', 'starfish'], bg: [4, 6], v3: true, music: 'moon', boss: 'sun' },
 ];
-export const ENDLESS_INFO = { name: '끝없는 순찰', sky: ['#0d1030', '#2a1f5a'], neb: '#9fd0ff', kinds: [], bg: [0, 1, 2, 3, 4, 5, 6, 7] };
+export const ENDLESS_INFO = { name: '끝없는 순찰', sky: ['#0d1030', '#2a1f5a'], neb: '#9fd0ff', kinds: [], bg: [0, 1, 2, 3, 4, 5, 6, 7], v3: false };   // v3: false = 새 모습만, 계산은 예전 그대로
 
 /**
  * 판의 적 등장표: [{t, kind, x, y?, dir?}] (t 오름차순)

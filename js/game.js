@@ -3,6 +3,7 @@ import {
   W, H, DIFF, SCORE, COIN, POWER_MAX, BOMB_MAX, SHIELD_TIME,
   bulletSpeed, bulletCount, stageHpMul, circleHit, clampPlayer, shotPattern, stageBonus, upgradeStats, rng,
 } from './core.js';
+import { V3, v3BossHp, v3Init, v3Waves, v3Update, lookUpdate, v3Shot, v3Hit, v3Burst, v3Bomb, v3Ready, drawSceneV3, drawFallbackV3, drawBannerV3 } from './v3.js';
 import { ENEMY, BOSS, BOSS_ALL, STAGE_INFO, ENDLESS_INFO, buildWaves, endlessFormation } from './stages.js';
 
 const PB_SPEED = 520;     // 플레이어 탄 속도
@@ -24,7 +25,11 @@ export class Game {
     this.info = this.endless ? ENDLESS_INFO : STAGE_INFO[opts.stage - 1];
     this.bossDef = this.endless ? BOSS_ALL[0] : BOSS[opts.stage - 1];
     this.hooks = opts.hooks || {};
-    this.rand = rng(opts.seed ?? (Date.now() & 0xffff));
+    const seed = opts.seed ?? (Date.now() & 0xffff);
+    this.rand = rng(seed);
+    // look = 새 모습(효과·배경, 계산에 영향 없음), v3 = 새 놀거리 계산(판에만, 끝없는 순찰은 예전 계산 그대로)
+    this.look = this.info.v3 !== undefined && opts.v3 !== false ? v3Init(seed, this.stage) : null;
+    this.v3 = this.info.v3 ? this.look : null;
     this.retries = opts.retries || 0;
     this.score = 0;
     this.ship = opts.ship || 0;
@@ -44,6 +49,7 @@ export class Game {
     if (opts.bombs != null) this.player.bombs = opts.bombs;
     if (opts.power != null) this.player.power = opts.power;
     this.waves = this.endless ? [] : buildWaves(opts.stage, opts.diff);
+    if (this.v3) this.waves = v3Waves(this.waves);
     this.waveIdx = 0;
     this.nextForm = 1.5;    // 끝없는 순찰: 다음 무리 시각
     this.bossTimer = 0;     // 끝없는 순찰: 보스 없는 시간
@@ -120,6 +126,7 @@ export class Game {
     this.lasers.length = 0;
     for (const e of this.enemies.slice()) this.damageEnemy(e, 20, true);
     if (this.boss && this.boss.ready) this.damageBoss(30);
+    if (this.v3) v3Bomb(this);
     this.flash = 0.5;
     this.shake = 0.3;
     this.sfx('bomb');
@@ -152,6 +159,7 @@ export class Game {
       if (dy.pop <= 0 && dy.t < 1.3) {
         dy.pop = 0.14;
         this.pop(dy.x + (this.rand() - 0.5) * dy.r * 2, dy.y + (this.rand() - 0.5) * dy.r * 1.6, 0);
+        if (this.look) v3Burst(this, dy.x + (this.look.rand() - 0.5) * 100, dy.y + (this.look.rand() - 0.5) * 80, 1.3);
         this.sfx('pop');
       }
       if (dy.t >= 1.6) this.dying = null;
@@ -182,7 +190,10 @@ export class Game {
         this.pbullets.push({ x: p.x + s.dx, y: p.y - 14, vx: Math.sin(s.a) * PB_SPEED, vy: -Math.cos(s.a) * PB_SPEED });
       }
       this.sfx('shot');
+      if (this.look) v3Shot(this);
     }
+    if (this.look) lookUpdate(this, dt);
+    if (this.v3) { v3Update(this, dt); if (this.result) return; }
 
     // 플레이어 탄
     for (let i = this.pbullets.length - 1; i >= 0; i--) {
@@ -192,11 +203,15 @@ export class Game {
       if (b.y < -10 || b.x < -10 || b.x > W + 10) hit = true;
       else {
         for (const e of this.enemies) {
-          if (e.hp > 0 && !e.faded && circleHit(b.x, b.y, 3, e.x, e.y, e.r)) { this.damageEnemy(e, this.dmg); hit = true; break; }
+          if (e.hp > 0 && !e.faded && circleHit(b.x, b.y, 3, e.x, e.y, this.v3 ? e.r * V3.hitMul : e.r)) {
+            if (this.look) v3Hit(this, b.x, b.y);
+            this.damageEnemy(e, b.m ? this.dmg * b.m : this.dmg); hit = true; break;
+          }
         }
         const bo = this.boss;
-        if (!hit && bo && bo.ready && bo.hp > 0 && circleHit(b.x, b.y, 3, bo.x, bo.y, bo.r)) {
-          this.damageBoss(this.dmg); hit = true;
+        if (!hit && bo && bo.ready && bo.hp > 0 && circleHit(b.x, b.y, 3, bo.x, bo.y, this.v3 ? V3.bossHit : bo.r)) {
+          if (this.look) v3Hit(this, b.x, b.y);
+          this.damageBoss(b.m ? this.dmg * b.m : this.dmg); hit = true;
           if (this.rand() < 0.3) this.sparkle(b.x, b.y, 1, '#ffffff');
         }
       }
@@ -362,7 +377,7 @@ export class Game {
     if (this.endless) hp = Math.round(300 * (1 + 0.35 * this.bossN) * this.d.bossHpMul);
     else {
       const cut = Math.min(0.45, 0.15 * this.retries);
-      hp = Math.round(def.hp * this.d.bossHpMul * (1 - cut));
+      hp = Math.round(def.hp * this.d.bossHpMul * (1 - cut) * (this.v3 ? v3BossHp(this.diffKey, this.stage) : 1));
     }
     this.boss = { def, x: W / 2, y: -80, r: def.r, hp, maxHp: hp, ready: false, age: 0, pat: 0, patT: 1.2, sub: null, hitT: 0, stage: 1 };
     this.sfx('boss');
@@ -373,13 +388,14 @@ export class Game {
     bo.age += dt;
     bo.hitT = Math.max(0, bo.hitT - dt);
     if (bo.hp <= 0) return;
+    const by = this.v3 ? V3.bossY : 130;   // 새 그림은 커서 체력 막대에 안 가리게 조금 아래
     if (!bo.ready) {
       bo.y += 90 * dt;
-      if (bo.y >= 130) { bo.y = 130; bo.ready = true; }
+      if (bo.y >= by) { bo.y = by; bo.ready = true; }
       return;
     }
     bo.x = W / 2 + Math.sin(bo.age * 0.7) * 95;
-    bo.y = 130 + Math.sin(bo.age * 1.3) * 14;
+    bo.y = by + Math.sin(bo.age * 1.3) * 14;
     // 단계 바뀜: 2단계 보스는 절반, 3단계 보스는 2/3·1/3
     const steps = bo.def.p3 ? 3 : 2;
     const want = Math.min(steps, 1 + Math.floor((1 - bo.hp / bo.maxHp) * steps));
@@ -405,6 +421,7 @@ export class Game {
       bo.pat++;
       bo.patT = (this.diffKey === 'easy' ? 2.3 : this.diffKey === 'normal' ? 1.9 : 1.6) - (bo.stage > 1 ? 0.2 : 0);
       this.bossPattern(name);
+      bo.atkAt = bo.age;      // 공격 동작 그림용
     }
     const p = this.player;
     if (p.invuln <= 0 && circleHit(p.x, p.y, this.d.hitR + 4, bo.x, bo.y, bo.r * 0.7)) this.hurt();
@@ -505,6 +522,7 @@ export class Game {
       this.kills++;
       this.score += e.def.score;
       this.pop(e.x, e.y, e.def.score);
+      if (this.look) v3Burst(this, e.x, e.y);
       this.dropFor(e);
       if (e.def.split) {
         for (const s of [-1, 1]) this.spawnEnemy({ kind: e.def.split, x: e.x + s * 14, dir: s, at: { x: e.x + s * 14, y: e.y } });
@@ -625,8 +643,12 @@ export class Game {
     const p = this.player;
     ctx.save();
     if (this.shake > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
-    drawBackground(ctx, this.info, this.bg, this.t, img, this.planets);
+    if (this.look && v3Ready(img)) drawSceneV3(this, ctx, img, time, { drawImg, EB_COL });
+    else { this.drawScene(ctx, img, time); if (this.v3) drawFallbackV3(this, ctx); }
+    this.drawOver(ctx, img, time);
+  }
 
+  drawLasers(ctx, time) {
     // 빛기둥(경고·발사)
     for (const l of this.lasers) {
       if (l.warn > 0) {
@@ -640,6 +662,14 @@ export class Game {
         ctx.fillStyle = g; ctx.fillRect(l.x - l.w / 2 - 4, 0, l.w + 8, H);
       }
     }
+  }
+
+  /** 예전 모습의 전투 장면(새 단장 전인 판) */
+  drawScene(ctx, img, time) {
+    const p = this.player;
+    drawBackground(ctx, this.info, this.bg, this.t, img, this.planets);
+
+    this.drawLasers(ctx, time);
     // 아이템
     for (const it of this.items) {
       const s = 1 + Math.sin(it.age * 6) * 0.08;
@@ -693,6 +723,10 @@ export class Game {
       ctx.fillStyle = col[1];
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 1.5, 0, Math.PI * 2); ctx.fill();
     }
+  }
+
+  /** 효과·점수 글자·테두리·점수판(모든 판 공통) */
+  drawOver(ctx, img, time) {
     // 효과
     for (const q of this.parts) {
       ctx.globalAlpha = Math.min(1, q.life * 2);
@@ -765,6 +799,7 @@ export class Game {
       ctx.font = '800 11px "Pretendard", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
       ctx.fillText(bo.def.name, W / 2, 82);
     }
+    if (this.v3) drawBannerV3(this, ctx, bigText);
     // 경고
     if (this.phase === 'warn') {
       const a = 0.5 + Math.sin(this.phaseT * 10) * 0.5;

@@ -4,10 +4,11 @@ import {
   loadSave, checkName, topOf, ranking, totalStars, openOf, upgCost, buyUpgrade, applyResult, applyEndless,
 } from './core.js';
 import { Game, drawBackground, makePlanets } from './game.js';
+import { V3_IMGS } from './v3.js';
 import { STAGE_INFO, BOSS, ENEMY } from './stages.js';
 import { initAudio, sfx, vibrate, setSound, startMusic, stopMusic, suspendAudio, resumeAudio } from './audio.js';
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.2.0';
 
 const $ = (id) => document.getElementById(id);
 const stageEl = $('stage');
@@ -20,12 +21,12 @@ const IMG_NAMES = ['ship0', 'ship1', 'ship2', 'ship3', 'ship4', 'ship5',
   ...new Set(Object.values(ENEMY).map(e => e.img)),
   'i_power', 'i_shield', 'i_bomb', 'i_heart', 'i_coin', 'i_gem',
   ...Array.from({ length: 16 }, (_, k) => 'boss' + (k + 1)),
-  ...Array.from({ length: 8 }, (_, k) => 'bg' + k)];
+  ...Array.from({ length: 8 }, (_, k) => 'bg' + k), ...V3_IMGS];
 const img = {};
 function loadImages() {
   return Promise.all(IMG_NAMES.map(n => new Promise(res => {
     const im = new Image();
-    im.onload = () => { if (!n.startsWith('bg')) im.white = whiteOf(im); img[n] = im; res(); };
+    im.onload = () => { if (!n.startsWith('bg') && (!n.startsWith('v3_') || n.startsWith('v3_boss') || n === 'v3_small')) im.white = whiteOf(im); img[n] = im; res(); };
     im.onerror = () => res();       // 그림이 없어도 동그라미로 대신 그림
     im.src = `img/${n}.png`;
   })));
@@ -157,7 +158,7 @@ let recDiff = 'easy';
 
 const shipOf = (p) => p % 6;
 const me = () => save.prog[save.last.p];
-const zoneTrack = (stage) => 'z' + (Math.floor((stage - 1) / 4) + 1);
+const zoneTrack = (stage) => STAGE_INFO[stage - 1].music || 'z' + (Math.floor((stage - 1) / 4) + 1);
 
 function setSoundLabels() {
   const s = save.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
@@ -594,7 +595,7 @@ function frame(now) {
     updateBombBtn();
     game.draw(ctx, img, now / 1000);
     // 보스가 나오면 보스 곡으로
-    const tr = (game.phase === 'warn' || game.phase === 'boss') ? 'boss' : sess.endless ? 'endless' : zoneTrack(sess.stage);
+    const tr = (game.phase === 'warn' || game.phase === 'boss') ? ((!sess.endless && STAGE_INFO[sess.stage - 1].boss) || 'boss') : sess.endless ? 'endless' : zoneTrack(sess.stage);
     if (tr !== wantTrack && !game.result) { wantTrack = tr; startMusic(tr); }
     if (game.result) { wantTrack = null; onResult(); }
   } else if (game) {
