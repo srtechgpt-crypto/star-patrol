@@ -7,6 +7,7 @@ export const V3 = {
   bossHit: 56, bossY: 168, bossHp: { easy: 1.8, normal: 1.6, hard: 1.35 },   // 친구 화력만큼 보스 체력도 올림
   bossK: [0, 1, 1, 0.82, 0.88, 0.88, 0.94, 0.9, 0.9, 0.66, 0.94, 0.62, 0.78],   // 판마다 다시 곱함(보스전 길이가 예전과 비슷하게, tests/balance_v3.mjs로 맞춤)
  
+  bossFix: { easy: { 5: 0.62, 7: 0.78, 9: 0.76, 10: 0.84, 11: 0.76 }, normal: {}, hard: { 3: 1.2, 5: 1.2 } },   // 난이도별로 유난히 길거나 짧은 보스전만 따로
   cageAt: [14, 40],      // 친구 방울이 나오는 때(두 번째는 아직 못 구했을 때만)
   cageHp: 8, cageSpeed: 45,
   giftFrom: 26, giftTo: 32, giftN: 10, giftSpeed: 105,
@@ -39,7 +40,7 @@ export function v3Init(seed, stage = 1) {
   return { ev: EVENTS[stage] || null, who: FRIENDS[Math.max(0, Math.floor((stage - 1) / 4))], rings: 0, rand: rng((seed ^ 0x5f3) & 0xffff), cageN: 0, cage: null, friend: null, gifts: [], giftK: 0, giftHit: 0, fx: [], muzzle: 0, banner: null };
 }
 /** 선물 풍선 떼가 지나가는 동안의 보통 무리는 뺀다 */
-export const v3BossHp = (diffKey, stage) => V3.bossHp[diffKey] * V3.bossK[stage];
+export const v3BossHp = (diffKey, stage) => V3.bossHp[diffKey] * V3.bossK[stage] * (V3.bossFix[diffKey][stage] || 1);
 export function v3Waves(waves) { return waves.filter(w => w.t < V3.giftFrom || w.t >= V3.giftTo); }
 
 function fx(v, type, x, y, life, o = {}) { if (v.fx.length < 160) v.fx.push({ type, x, y, t: 0, life, ...o }); }

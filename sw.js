@@ -1,5 +1,5 @@
 // 별빛 순찰대 — 오프라인 저장. 배포마다 CACHE 이름(=js/ui.js VERSION)을 꼭 올린다. 새 버전은 다음 실행 때 적용(게임 중 파일이 섞이지 않게 skipWaiting 안 함)
-const CACHE = 'srstar-2.2.1';
+const CACHE = 'srstar-2.2.2';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/ui.js', 'js/core.js', 'js/game.js', 'js/stages.js', 'js/audio.js', 'js/v3.js',
