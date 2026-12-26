@@ -1,5 +1,5 @@
 // 별빛 순찰대 — 오프라인 저장. 배포마다 CACHE 이름(=js/ui.js VERSION)을 꼭 올린다. 새 버전은 다음 실행 때 적용(게임 중 파일이 섞이지 않게 skipWaiting 안 함)
-const CACHE = 'srstar-2.2.0';
+const CACHE = 'srstar-2.2.1';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/ui.js', 'js/core.js', 'js/game.js', 'js/stages.js', 'js/audio.js', 'js/v3.js',
@@ -17,8 +17,9 @@ const FILES = [
   'img/v3_crystal.png', 'img/v3_boss2.png', 'img/v3_boss3.png', 'img/v3_boss4.png', 'img/v3_boss5.png', 'img/v3_boss6.png', 'img/v3_boss7.png', 'img/v3_boss8.png', 'img/v3_boss9.png', 'img/v3_boss10.png', 'img/v3_boss11.png', 'img/v3_boss12.png', 'img/v3_boss13.png', 'img/v3_boss14.png', 'img/v3_boss15.png', 'img/v3_boss16.png', 'img/v3_k2.png', 'img/v3_s2a.png', 'img/v3_s2b.png', 'img/v3_k3.png', 'img/v3_s3a.png', 'img/v3_s3b.png', 'img/v3_k4.png', 'img/v3_s4a.png', 'img/v3_s4b.png', 'img/v3_k5.png', 'img/v3_s5a.png', 'img/v3_s5b.png', 'img/v3_k6.png', 'img/v3_s6a.png', 'img/v3_s6b.png', 'img/v3_k7.png', 'img/v3_s7a.png', 'img/v3_s7b.png', 'img/v3_k8.png', 'img/v3_s8a.png', 'img/v3_s8b.png', 'img/v3_k9.png', 'img/v3_s9a.png', 'img/v3_s9b.png', 'img/v3_k10.png', 'img/v3_s10a.png', 'img/v3_s10b.png', 'img/v3_k11.png', 'img/v3_s11a.png', 'img/v3_s11b.png', 'img/v3_k12.png', 'img/v3_s12a.png', 'img/v3_s12b.png',
 ];
 self.addEventListener('install', (e) => {
+  // cache: 'reload' = 브라우저가 잠깐 보관한 옛 파일을 섞지 않고 꼭 서버에서 새로 받음
   // 하나라도 못 받으면 설치 실패 → 옛 버전 그대로 유지
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('srstar-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

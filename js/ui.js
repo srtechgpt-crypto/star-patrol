@@ -8,7 +8,7 @@ import { V3_IMGS } from './v3.js';
 import { STAGE_INFO, BOSS, ENEMY } from './stages.js';
 import { initAudio, sfx, vibrate, setSound, startMusic, stopMusic, suspendAudio, resumeAudio } from './audio.js';
 
-export const VERSION = '2.2.0';
+export const VERSION = '2.2.1';
 
 const $ = (id) => document.getElementById(id);
 const stageEl = $('stage');
